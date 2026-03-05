@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Friendship Test</title>
+
+<style>
+
+body{
+font-family: "Comic Sans MS";
+margin:0;
+background:#ffd6ec;
+text-align:center;
+}
+
+/* ducks */
+
+body::before{
+content:"🦆 🦆 🦆 🦆 🦆 🦆 🦆 🦆";
+position:fixed;
+font-size:80px;
+opacity:0.15;
+width:100%;
+top:0;
+left:0;
+pointer-events:none;
+}
+
+/* title */
+
+h1{
+margin-top:70px;
+font-size:60px;
+font-style:italic;
+color:white;
+text-shadow:3px 3px #ff69b4,6px 6px #ff1493;
+}
+
+/* input */
+
+input[type=text]{
+padding:12px;
+font-size:18px;
+border-radius:20px;
+border:none;
+}
+
+button{
+padding:12px 25px;
+font-size:18px;
+border:none;
+border-radius:20px;
+background:#ff69b4;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#ff1493;
+}
+
+/* score */
+
+.score{
+background:white;
+padding:15px;
+border-radius:25px;
+width:200px;
+margin:20px auto;
+font-size:22px;
+}
+
+/* questions */
+
+.question{
+background:white;
+padding:20px;
+margin:15px auto;
+width:60%;
+border-radius:25px;
+text-align:left;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+label{
+display:block;
+margin:10px 0;
+cursor:pointer;
+}
+
+/* radio colors */
+
+.correct{
+color:green;
+font-weight:bold;
+}
+
+.wrong{
+color:red;
+}
+
+/* result */
+
+.result{
+margin-top:120px;
+padding:35px;
+font-size:30px;
+color:white;
+border-radius:25px;
+display:inline-block;
+}
+
+.red{background:#ff4d6d;}
+.yellow{background:#ffc107;}
+.green{background:#28a745;}
+
+.finalScore{
+font-size:40px;
+margin-top:25px;
+font-weight:bold;
+}
+
+.hidden{
+display:none;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+pointer-events:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<!-- PAGE 1 -->
+
+<div id="page1">
+
+<h1>Friendship Test</h1>
+
+<input id="username" placeholder="Enter your name">
+<button onclick="startTest()">Next</button>
+
+</div>
+
+
+<!-- PAGE 2 -->
+
+<div id="page2" class="hidden">
+
+<h1>Friendship Test</h1>
+
+<div class="score">
+Score: <span id="score">0</span>
+</div>
+
+<div id="quiz"></div>
+
+<button onclick="finish()">Finish</button>
+
+</div>
+
+
+<!-- PAGE 3 -->
+
+<div id="page3" class="hidden">
+
+<div id="resultBox"></div>
+
+<div class="finalScore">
+Score: <span id="finalScore"></span>/20
+</div>
+
+</div>
+
+
+<script>
+
+let score=0
+
+const questions=[
+
+{q:"Favorite food",
+answers:[
+{text:"Sea food",correct:false},
+{text:"Burger",correct:false},
+{text:"BBQ",correct:false},
+{text:"Kebda mchermla",correct:true}
+]},
+
+{q:"Favorite Algerian origin",
+answers:[
+{text:"Arab",correct:false},
+{text:"Amazigh",correct:true},
+{text:"Touareg",correct:false}
+]},
+
+{q:"What I prefer",
+answers:[
+{text:"Stay alone",correct:false},
+{text:"Family meeting",correct:false},
+{text:"Friends meeting",correct:true}
+]},
+
+{q:"Countries I want to visit",
+answers:[
+{text:"Greece",correct:true},
+{text:"Turkey",correct:false},
+{text:"France",correct:false},
+{text:"Korea",correct:false}
+]},
+
+{q:"An American state I want to live in",
+answers:[
+{text:"LA",correct:false},
+{text:"San Francisco",correct:false},
+{text:"Las Vegas",correct:false},
+{text:"New York",correct:true}
+]},
+
+{q:"What’s my fav hobby",
+answers:[
+{text:"Crochet",correct:false},
+{text:"Painting",correct:true},
+{text:"Singing",correct:false},
+{text:"Football",correct:false}
+]},
+
+{q:"The most thing I hate in people",
+answers:[
+{text:"Talking shit about me",correct:false},
+{text:"Repeating mistakes",correct:true},
+{text:"Doesn’t respect limits",correct:false},
+{text:"Ignoring me",correct:false}
+]},
+
+{q:"If I had time to go out, where would I go",
+answers:[
+{text:"Casbah",correct:true},
+{text:"Museums",correct:false},
+{text:"Beach",correct:false},
+{text:"Forest",correct:false}
+]},
+
+{q:"A phrase I repeat a lot",
+answers:[
+{text:"ya weeew",correct:false},
+{text:"Ayayayay",correct:true},
+{text:"Gelit",correct:false},
+{text:"Getala",correct:false}
+]},
+
+{q:"If I'm mad at you how do I react",
+answers:[
+{text:"I insult you",correct:false},
+{text:"I understand the situation (stay quiet)",correct:true},
+{text:"I cry",correct:false},
+{text:"I'll punch you",correct:false}
+]}
+
+]
+
+function startTest(){
+
+document.getElementById("page1").classList.add("hidden")
+document.getElementById("page2").classList.remove("hidden")
+
+loadQuestions()
+
+}
+
+function loadQuestions(){
+
+const quiz=document.getElementById("quiz")
+
+questions.forEach((q,i)=>{
+
+let div=document.createElement("div")
+div.className="question"
+
+let html="<h3>"+(i+1)+". "+q.q+"</h3>"
+
+q.answers.forEach(a=>{
+
+html+=`
+<label>
+<input type="radio" name="q${i}" data-correct="${a.correct}" onclick="checkAnswer(this)">
+${a.text}
+</label>
+`
+
+})
+
+div.innerHTML=html
+quiz.appendChild(div)
+
+})
+
+}
+
+function checkAnswer(el){
+
+let questionBox=el.closest(".question")
+let options=questionBox.querySelectorAll("input")
+
+options.forEach(r=>r.disabled=true)
+
+if(el.dataset.correct==="true"){
+
+el.parentElement.classList.add("correct")
+score+=2
+
+}else{
+
+el.parentElement.classList.add("wrong")
+
+options.forEach(r=>{
+
+if(r.dataset.correct==="true"){
+r.parentElement.classList.add("correct")
+}
+
+})
+
+}
+
+document.getElementById("score").innerText=score
+
+}
+
+function finish(){
+
+document.getElementById("page2").classList.add("hidden")
+document.getElementById("page3").classList.remove("hidden")
+
+document.getElementById("finalScore").innerText=score
+
+let box=document.getElementById("resultBox")
+
+if(score<10){
+
+box.className="result red"
+box.innerHTML="You are a fake friend"
+
+}
+
+else if(score<=13){
+
+box.className="result yellow"
+box.innerHTML="You're still a good friend"
+
+}
+
+else{
+
+box.className="result green"
+box.innerHTML="You are the best"
+
+startFireworks()
+
+}
+
+}
+
+/* FIREWORKS */
+
+function startFireworks(){
+
+const canvas=document.getElementById("fireworks")
+const ctx=canvas.getContext("2d")
+
+canvas.width=window.innerWidth
+canvas.height=window.innerHeight
+
+function fire(){
+
+let x=Math.random()*canvas.width
+let y=Math.random()*canvas.height/2
+
+for(let i=0;i<80;i++){
+
+let angle=Math.random()*Math.PI*2
+let speed=Math.random()*5
+
+let dx=Math.cos(angle)*speed
+let dy=Math.sin(angle)*speed
+
+let px=x
+let py=y
+
+function animate(){
+
+px+=dx
+py+=dy
+
+ctx.fillStyle="hsl("+Math.random()*360+",100%,50%)"
+ctx.fillRect(px,py,3,3)
+
+requestAnimationFrame(animate)
+
+}
+
+animate()
+
+}
+
+}
+
+setInterval(fire,700)
+
+}
+
+</script>
+
+</body>
+</html>
